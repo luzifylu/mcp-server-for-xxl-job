@@ -1,0 +1,6 @@
+*
+!app/
+!app/*.py
+!requirements.txt
+**/__pycache__/
+!LICENSE

@@ -1,0 +1,35 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      XXL_JOB_ADMIN_URL: http://admin.invalid/xxl-job-admin
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tool documentation, links and client examples
+        run: python3 -m unittest discover -s tests -p test_docs.py -v
+      - name: Build and start single container
+        run: docker compose up -d --build --wait --wait-timeout 60
+      - name: Unit tests
+        run: docker compose exec -T mcp python - < tests/test_mvp.py
+      - name: HTTP health and MCP discovery
+        run: |
+          curl --fail http://127.0.0.1:8765/healthz
+          docker compose exec -T mcp python - <<'PY'
+          import asyncio
+          from mcp import ClientSession
+          from mcp.client.streamable_http import streamable_http_client
+          async def verify():
+              async with streamable_http_client("http://127.0.0.1:8765/mcp") as (r,w,_):
+                  async with ClientSession(r,w) as client:
+                      await client.initialize()
+                      assert len((await client.list_tools()).tools)==17
+                      assert (await client.call_tool("list_jobs", {})).isError
+          asyncio.run(verify())
+          PY
+      - if: always()
+        run: docker compose down
