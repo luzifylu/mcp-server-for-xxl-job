@@ -36,7 +36,7 @@ class DocumentationTests(unittest.TestCase):
             example = re.search(r"```json\s+([\s\S]+?)```", text)
             self.assertIsNotNone(example)
             entry = json.loads(example.group(1))["mcpServers"]["xxl-job"]
-            self.assertTrue(entry["url"].endswith(":8765/mcp"))
+            self.assertEqual(entry["url"], "http://127.0.0.1:8765/mcp")
             self.assertEqual(
                 set(entry["headers"]),
                 {"X-XXL-User", "X-XXL-Password", "X-XXL-Alarm-Email"},
@@ -49,7 +49,7 @@ class DocumentationTests(unittest.TestCase):
                 sample = re.search(r"```toml\s+([\s\S]+?)```", text)
                 self.assertIsNotNone(sample)
                 entry = tomllib.loads(sample.group(1))["mcp_servers"]["xxl-job"]
-                self.assertEqual(entry["url"], "http://192.0.2.10:8765/mcp")
+                self.assertEqual(entry["url"], "http://127.0.0.1:8765/mcp")
                 self.assertEqual(
                     entry["env_http_headers"],
                     {"X-XXL-User": "XXL_USER", "X-XXL-Password": "XXL_PASSWORD"},

@@ -1,7 +1,7 @@
 """xxl-job-mcp：多用户 XXL-JOB MCP 服务（Streamable HTTP）。
 
-团队成员用 Basic Auth 携带自己的 xxl-job 账号密码接入，
-权限完全复用 xxl-job 自身的角色体系，本服务不建用户库。
+客户端通过自定义请求头或 Basic Auth 提供 XXL-JOB 账号和密码。
+服务根据 XXL-JOB 账号权限限制操作，无需单独注册。
 """
 
 from __future__ import annotations
